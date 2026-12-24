@@ -1,0 +1,36 @@
+name: claimsaathi
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment: # local development only; the port is not reachable from other machines
+      POSTGRES_DB: claimsaathi
+      POSTGRES_USER: claimsaathi
+      POSTGRES_PASSWORD: claimsaathi
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U claimsaathi
+      interval: 2s
+      retries: 30
+  backend:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/claimsaathi
+      AI_ENABLED: ${AI_ENABLED:-false} # set to true when Ollama runs on this computer
+      OLLAMA_URL: http://host.docker.internal:11434
+      SECURE_COOKIES: "false" # plain http on localhost
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - uploads:/data/uploads
+    mem_limit: 768m # the public demo runs in 512 MB, but reading scans needs more room
+volumes:
+  db:
+  uploads:

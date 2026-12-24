@@ -1,0 +1,26 @@
+# Free hosting on Render. The steps are in DEPLOY.md
+services:
+  - type: web
+    name: claimsaathi
+    runtime: docker
+    plan: free # leaving this out selects a paid plan
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: SOURCE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: UPLOADS_ENABLED # the public demo never accepts real documents
+        value: "false"
+      - key: FORWARD_HEADERS
+        value: native

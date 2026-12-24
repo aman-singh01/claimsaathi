@@ -1,0 +1,41 @@
+# question | clauses that answer it, or none. Never used to choose the settings.
+What is the limit on room charges? | 2.2
+How much is paid per day for ICU? | 2.2
+They reduced my doctor's bill because of my room. Is that allowed? | 2.3
+Should the price of my stent be reduced too? | 2.3
+Can I be treated at home? | 2.4
+Is my new baby covered? | 2.5
+How much do you pay for childbirth? | 2.6
+How long do I wait before pregnancy is covered? | 2.6
+Can I get a free medical check? | 2.7
+What happens if I use up the whole cover amount? | 2.8
+I got hurt while scuba diving. Will you pay? | 3.2
+Is bariatric surgery to lose weight covered? | 3.4
+Will you pay for LASIK? | 3.5
+Do you pay for soap and TV charges? | 3.7
+Are experimental drugs covered? | 3.6
+I am late with my monthly payment. What happens? | 4.1
+When must I tell you that I was hospitalised? | 4.2
+Do I get anything if you pay late? | 4.3
+What if someone lies in a claim? | 4.4
+Who gets the money if I die? | 4.5
+What if you stop selling this plan? | 4.6
+Where can I complain? | 4.7
+Which nursing and theatre charges are included? | 2.1
+I fell ill again with the same thing after three weeks. Is it a new illness? | 1.2
+Is my motorbike insured against theft? | none
+How do I apply for a credit card? | none
+Is my house covered against floods? | none
+What will the weather be tomorrow? | none
+Can I insure my cat? | none
+What is the income tax rate? | none
+Do you pay school fees for my children? | none
+Is my lost luggage covered? | none
+TPA | 4.2
+toll-free | 4.7
+oxygen | 2.1
+body mass index | 3.4
+dioptres | 3.5
+toiletries | 3.7
+bank rate | 4.3
+nuclear | 3.1

@@ -1,0 +1,45 @@
+# question | clauses that answer it, or none. Used to choose the settings.
+What is the maximum room rent per day? | 4.1
+Can they cut medicine costs because my room was too expensive? | 4.2
+Why were the surgeon's fees reduced? | 4.2
+Is an MRI scan reduced when the room is above the limit? | 4.2
+Will you pay for an ambulance? | 2.4
+Is the donor's operation paid for in a kidney transplant? | 2.5
+Do you cover tests done before I was admitted? | 2.2
+Are follow-up visits after discharge paid? | 2.2
+Is dialysis covered if I go home the same day? | 2.3, 1.4
+Does it include ayurvedic hospitals? | 2.6
+What bonus do I get if I never claim? | 2.7
+How long must I wait for hernia surgery? | 3.2
+When is my diabetes from before the policy covered? | 3.3, 1.3
+I fell off my bike a week after buying the policy. Am I covered? | 3.1
+How much do you pay for a cataract operation? | 4.3
+What is the co-payment for senior citizens? | 4.4
+Will you pay for a nose job? | 5.1
+Is a root canal covered? | 5.2
+Do you pay for glasses? | 5.3
+Is IVF included? | 5.5
+Am I covered while travelling abroad? | 5.7
+How soon must I inform you after an emergency admission? | 6.2
+What papers do I need to submit? | 6.4
+How many days do you take to settle a claim? | 6.5
+Can I return the policy and get a refund? | 7.1
+Can I switch to a different company? | 7.4
+Can you deny my claim because I forgot to mention an illness? | 7.5
+How do I appeal your decision? | 8.1, 8.2
+Is maternity covered? | none
+Will you pay if my car is stolen? | none
+What is the interest rate on a home loan? | none
+Do you cover damage to my phone? | none
+Is there life cover if I die? | none
+What is the capital of France? | none
+Do you give discounts on gym membership? | none
+Can I add my dog to the policy? | none
+AYUSH | 2.6
+chemotherapy | 2.3
+grievance officer | 8.1
+ombudsman | 8.2
+original bills | 6.4
+network hospital | 1.5, 6.1
+hearing aids | 5.3
+fraud | 7.5

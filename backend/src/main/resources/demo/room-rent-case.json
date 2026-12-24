@@ -1,0 +1,191 @@
+{
+  "statedBillTotal": "164000.00",
+  "items": [
+    {
+      "id": "room",
+      "category": "ROOM",
+      "description": "Single private room",
+      "serviceDate": "2026-11-02",
+      "quantity": 4,
+      "amount": "32000.00"
+    },
+    {
+      "id": "doctor",
+      "category": "DOCTOR",
+      "description": "Surgeon and consultation fees",
+      "serviceDate": "2026-11-03",
+      "quantity": 1,
+      "amount": "20000.00"
+    },
+    {
+      "id": "nursing",
+      "category": "NURSING",
+      "description": "Nursing charges",
+      "serviceDate": "2026-11-02",
+      "quantity": 1,
+      "amount": "6000.00"
+    },
+    {
+      "id": "ot",
+      "category": "OPERATION_THEATRE",
+      "description": "Operation theatre charges",
+      "serviceDate": "2026-11-03",
+      "quantity": 1,
+      "amount": "30000.00"
+    },
+    {
+      "id": "pharmacy",
+      "category": "PHARMACY",
+      "description": "Medicines",
+      "serviceDate": "2026-11-03",
+      "quantity": 1,
+      "amount": "24000.00"
+    },
+    {
+      "id": "cbc-1",
+      "category": "DIAGNOSTICS",
+      "description": "Complete blood count",
+      "serviceDate": "2026-11-02",
+      "quantity": 1,
+      "amount": "1200.00"
+    },
+    {
+      "id": "cbc-2",
+      "category": "DIAGNOSTICS",
+      "description": "Complete blood count",
+      "serviceDate": "2026-11-02",
+      "quantity": 1,
+      "amount": "1200.00"
+    },
+    {
+      "id": "ct",
+      "category": "DIAGNOSTICS",
+      "description": "CT scan",
+      "serviceDate": "2026-11-02",
+      "quantity": 1,
+      "amount": "6600.00"
+    },
+    {
+      "id": "echo",
+      "category": "DIAGNOSTICS",
+      "description": "Echocardiogram",
+      "serviceDate": "2026-11-02",
+      "quantity": 1,
+      "amount": "3000.00"
+    },
+    {
+      "id": "implant",
+      "category": "IMPLANT",
+      "description": "Orthopaedic implant",
+      "serviceDate": "2026-11-03",
+      "quantity": 1,
+      "amount": "40000.00"
+    }
+  ],
+  "deductions": [
+    {
+      "id": "d-room",
+      "billItemId": "room",
+      "amount": "12000.00",
+      "reason": "ROOM_RENT_LIMIT",
+      "reasonText": "Room rent limited to Rs. 5,000 per day",
+      "citedClause": "4.1"
+    },
+    {
+      "id": "d-doctor",
+      "billItemId": "doctor",
+      "amount": "7500.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-nursing",
+      "billItemId": "nursing",
+      "amount": "2250.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-ot",
+      "billItemId": "ot",
+      "amount": "11250.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-pharmacy",
+      "billItemId": "pharmacy",
+      "amount": "9000.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-cbc-1",
+      "billItemId": "cbc-1",
+      "amount": "450.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-cbc-2",
+      "billItemId": "cbc-2",
+      "amount": "450.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-ct",
+      "billItemId": "ct",
+      "amount": "2475.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-echo",
+      "billItemId": "echo",
+      "amount": "1125.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    },
+    {
+      "id": "d-implant",
+      "billItemId": "implant",
+      "amount": "15000.00",
+      "reason": "PROPORTIONATE",
+      "reasonText": "Room above eligible category: 62.5% admissible",
+      "citedClause": "4.2"
+    }
+  ],
+  "policy": {
+    "roomRentCapPerDay": "5000.00",
+    "roomRentClause": {
+      "section": "4.1",
+      "page": 2,
+      "quote": "Room rent is covered up to Rs. 5,000 per day."
+    },
+    "reducibleCategories": [
+      "DOCTOR",
+      "NURSING",
+      "OPERATION_THEATRE"
+    ],
+    "protectedCategories": [
+      "PHARMACY",
+      "CONSUMABLES",
+      "DIAGNOSTICS",
+      "IMPLANT"
+    ],
+    "proportionateClause": {
+      "section": "4.2",
+      "page": 2,
+      "quote": "Proportionate deduction does not apply to pharmacy, consumables, diagnostics or implants."
+    }
+  }
+}

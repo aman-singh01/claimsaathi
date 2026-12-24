@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: claimsaathi
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 15m # a local model can take minutes to answer
+  ai:
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      embedding:
+        enabled: false
+    retry:
+      max-attempts: 1 # the job queue retries
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/claimsaathi}
+    username: ${DATABASE_USER:claimsaathi}
+    password: ${DATABASE_PASSWORD:claimsaathi}
+    hikari:
+      maximum-pool-size: 8
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  compression: # website files only; API answers hold private data
+    enabled: true
+    mime-types: text/html, text/css, text/javascript, application/javascript, image/svg+xml
+  # Set to native behind a trusted proxy, so rate limits see the real client address
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+logging:
+  level:
+    org.apache.pdfbox: error # it warns about substitute fonts on every page
+claimsaathi:
+  upload-dir: ${UPLOAD_DIR:./data/uploads}
+  # Turn off on the public demo: it must only ever hold synthetic documents
+  uploads-enabled: ${UPLOADS_ENABLED:true}
+  # Shown as a link on the website when set
+  source-url: ${SOURCE_URL:}
+  # At least 32 characters. When empty, a random key is made at startup and access tokens end with the process
+  jwt-secret: ${JWT_SECRET:}
+  secure-cookies: ${SECURE_COOKIES:true}
+  # Needs Ollama with the model below. When off, claim details are entered by hand
+  ai-enabled: ${AI_ENABLED:false}
+  ai-model: ${AI_MODEL:qwen3-vl:4b-instruct}
+  # The program that reads scanned pages. When it is not installed, scans are typed in by hand
+  ocr-command: ${OCR_COMMAND:tesseract}
+  worker-enabled: ${WORKER_ENABLED:true}
+  auth-requests-per-minute: 20
+  requests-per-minute: 300
