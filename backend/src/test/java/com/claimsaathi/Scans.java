@@ -1,10 +1,20 @@
 package com.claimsaathi;
 
+import org.apache.fontbox.FontBoxFont;
+import org.apache.fontbox.ttf.TTFParser;
+import org.apache.fontbox.ttf.TrueTypeFont;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.CIDFontMapping;
+import org.apache.pdfbox.pdmodel.font.FontMapper;
+import org.apache.pdfbox.pdmodel.font.FontMappers;
+import org.apache.pdfbox.pdmodel.font.FontMapping;
+import org.apache.pdfbox.pdmodel.font.PDCIDSystemInfo;
+import org.apache.pdfbox.pdmodel.font.PDFontDescriptor;
 import org.apache.pdfbox.pdmodel.graphics.image.JPEGFactory;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -18,6 +28,7 @@ import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Random;
 
 /** Makes image-only copies of PDFs, and runs the same Tesseract as the app's image, so tests need only Docker. */
@@ -29,6 +40,34 @@ public final class Scans {
     public static final Quality OFFICE = new Quality("office scanner, 200 dpi", 200, 0.8, 0, 0, 6, 0.6f);
 
     private static GenericContainer<?> tesseract;
+
+    /**
+     * The sample PDFs name a font without containing it, so each computer draws them with a font of its own.
+     * This always uses the one inside PDFBox, which gives every computer the same scans.
+     */
+    static {
+        try (var in = PDDocument.class.getResourceAsStream("/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf")) {
+            var font = new TTFParser().parse(new RandomAccessReadBuffer(in));
+            FontMappers.set(new FontMapper() {
+                @Override
+                public FontMapping<TrueTypeFont> getTrueTypeFont(String name, PDFontDescriptor descriptor) {
+                    return new FontMapping<>(font, true);
+                }
+
+                @Override
+                public FontMapping<FontBoxFont> getFontBoxFont(String name, PDFontDescriptor descriptor) {
+                    return new FontMapping<>(font, true);
+                }
+
+                @Override
+                public CIDFontMapping getCIDFont(String name, PDFontDescriptor descriptor, PDCIDSystemInfo info) {
+                    return new CIDFontMapping(null, font, true);
+                }
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     private Scans() {
     }

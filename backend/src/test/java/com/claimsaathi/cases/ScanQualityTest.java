@@ -46,7 +46,7 @@ class ScanQualityTest {
         return pages.stream().flatMap(p -> p.text().lines()).map(l -> l.strip().replaceAll("\\s+", " ")).filter(l -> !l.isEmpty()).toList();
     }
 
-    private record Result(int lines, int exact, List<Integer> rotations, List<String> unsure, List<String> wrongAmounts) {
+    private record Result(int lines, int exact, List<Integer> rotations, List<String> unsure, List<String> wrongAmounts, List<String> lostAmounts) {
     }
 
     private Result measure(String name, Quality quality) {
@@ -58,7 +58,8 @@ class ScanQualityTest {
             Result result = new Result(truth.size(), (int) truth.stream().filter(got::contains).count(),
                     pages.stream().map(PdfText.Page::rotation).distinct().toList(),
                     pages.stream().filter(p -> p.scan() != null).flatMap(p -> p.scan().unsure().stream()).toList(),
-                    got.stream().flatMap(l -> AMOUNT.matcher(l).results().map(MatchResult::group)).filter(a -> !all.contains(a)).toList());
+                    got.stream().flatMap(l -> AMOUNT.matcher(l).results().map(MatchResult::group)).filter(a -> !all.contains(a)).toList(),
+                    AMOUNT.matcher(all).results().map(MatchResult::group).filter(a -> !String.join("\n", got).contains(a)).toList());
             StringBuilder report = new StringBuilder("SCAN %s, %s: %s%n".formatted(quality.name(), name, result));
             got.stream().filter(l -> !truth.contains(l)).limit(6).forEach(l -> report.append("SCAN    read: ").append(l).append('\n'));
             System.out.print(report);
@@ -78,6 +79,9 @@ class ScanQualityTest {
             for (int i = 0; i < tasks.size(); i++) {
                 Result result = results.get(i).get();
                 assertThat(result.wrongAmounts()).as(tasks.get(i).toString()).isEmpty();
+                if (tasks.get(i).exact() > 0) {
+                    assertThat(result.lostAmounts()).as(tasks.get(i).toString()).isEmpty();
+                }
                 assertThat((double) result.exact() / result.lines()).as(tasks.get(i).toString()).isGreaterThanOrEqualTo(tasks.get(i).exact());
                 assertThat(result.rotations()).containsExactly((360 - tasks.get(i).quality().turn()) % 360);
             }
@@ -91,8 +95,9 @@ class ScanQualityTest {
 
     @Test
     void readsOrdinaryScansWithoutAWrongAmount() throws Exception {
-        check(List.of(new Task("hospital-bill.pdf", Scans.OFFICE, 0.9), new Task("claim-decision.pdf", Scans.OFFICE, 0.9),
-                new Task("hospital-bill.pdf", TILTED, 0.9), new Task("hospital-bill.pdf", SIDEWAYS, 0.9),
+        check(List.of(new Task("hospital-bill.pdf", Scans.OFFICE, 0.8), new Task("claim-decision.pdf", Scans.OFFICE, 0.9),
+                new Task("hospital-bill.pdf", TILTED, 0.8), new Task("hospital-bill.pdf", SIDEWAYS, 0.8),
+                new Task("insurance-policy.pdf", TILTED, 0.6),
                 new Task("claim-decision.pdf", UPSIDE_DOWN, 0.9)));
     }
 

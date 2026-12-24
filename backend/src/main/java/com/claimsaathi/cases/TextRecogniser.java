@@ -11,7 +11,9 @@ import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.awt.image.ConvolveOp;
 import java.awt.image.DataBufferByte;
+import java.awt.image.Kernel;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -52,7 +54,9 @@ class TextRecogniser {
     private static final double WORD = 5;
     private static final Pattern TEXT = Pattern.compile(".*[\\p{L}\\p{N}].*|[-–&%/]");
     private static final double SURE = 80;
-    private static final double MAX_SLOPE = Math.tan(Math.toRadians(1.5));
+    private static final double SMALL_TILT = Math.toRadians(0.3);
+    /** Smooths away fine speckle, which made Tesseract read a "1" standing alone in a table as letters. */
+    private static final float[] SMOOTH = gaussian(1.3, 3);
     private static final int SECONDS_PER_PAGE = 120;
 
     private final List<String> command;
@@ -75,17 +79,17 @@ class TextRecogniser {
         }
         int turn = turn(page, dpi);
         BufferedImage upright = turn == 0 ? page : quarterTurns(page, turn / 90);
-        List<Box> boxes = words(upright, dpi);
-        double slope = slope(boxes);
+        double tilt = tilt(upright);
+        BufferedImage straight = upright;
         AffineTransform back = new AffineTransform();
-        if (Math.abs(slope) > MAX_SLOPE) {
-            // Reads better when straight. The boxes are then moved back to where the words stand on the page
-            AffineTransform straighten = AffineTransform.getRotateInstance(-Math.atan(slope), upright.getWidth() / 2.0, upright.getHeight() / 2.0);
-            boxes = words(transformed(upright, straighten, upright.getWidth(), upright.getHeight()), dpi);
-            slope = slope(boxes);
-            back = AffineTransform.getRotateInstance(-Math.atan2(straighten.getShearY(), straighten.getScaleX()),
-                    upright.getWidth() / 2.0, upright.getHeight() / 2.0);
+        if (Math.abs(tilt) >= SMALL_TILT) {
+            // The words are read from the straight page. Their boxes are then moved back to where they stand on the real one
+            AffineTransform straighten = AffineTransform.getRotateInstance(-tilt, upright.getWidth() / 2.0, upright.getHeight() / 2.0);
+            straight = transformed(upright, straighten, upright.getWidth(), upright.getHeight());
+            back = AffineTransform.getRotateInstance(tilt, upright.getWidth() / 2.0, upright.getHeight() / 2.0);
         }
+        List<Box> boxes = words(straight, dpi);
+        double slope = slope(boxes);
         if (boxes.isEmpty()) {
             return null;
         }
@@ -116,7 +120,8 @@ class TextRecogniser {
 
     private List<Box> words(BufferedImage page, int dpi) throws IOException {
         List<Box> words = new ArrayList<>();
-        for (String line : run(page, dpi, "-l", "eng", "--psm", "4", "tsv").split("\n")) {
+        // Mode 6 takes the page as one block. Mode 4, meant for columns, sometimes lost a whole table column
+        for (String line : run(smooth(page), dpi, "-l", "eng", "--psm", "6", "tsv").split("\n")) {
             String[] cells = line.strip().split("\t");
             if (cells.length == 12 && cells[0].equals("5") && Double.parseDouble(cells[10]) >= WORD
                     && TEXT.matcher(cells[11]).matches()) {
@@ -127,9 +132,66 @@ class TextRecogniser {
         return words;
     }
 
-    /** Two misreadings that cannot be anything else: no amount or clause number ends in a comma and one or two digits. */
+    /** Misreadings that cannot be anything else: no amount or clause number ends in a comma and one or two digits. */
     private static String corrected(String word) {
-        return word.equals("lf") ? "If" : word.replaceFirst("(\\d),(\\d{1,2})$", "$1.$2");
+        return word.equals("lf") ? "If" : word.replace(",.", ".").replaceFirst("(\\d),(\\d{1,2})$", "$1.$2");
+    }
+
+    /**
+     * How far the page is turned, in radians. Rows of text and the gaps between them stand out most when
+     * the dark points are added up along the direction of the lines, so the direction with the sharpest
+     * change from row to row wins. Points are taken a few pixels apart, which is enough and fast.
+     */
+    static double tilt(BufferedImage page) {
+        int step = Math.max(1, page.getWidth() / 800);
+        int width = page.getWidth();
+        byte[] greys = ((DataBufferByte) page.getRaster().getDataBuffer()).getData();
+        long sum = 0;
+        int count = 0;
+        for (int i = 0; i < greys.length; i += 101) {
+            sum += greys[i] & 0xff;
+            count++;
+        }
+        double dark = 0.65 * sum / count;
+        int[] xs = new int[greys.length / (step * step) + 1];
+        int[] ys = new int[xs.length];
+        int points = 0;
+        for (int y = 0; y < page.getHeight(); y += step) {
+            for (int x = 0; x < width && points < xs.length; x += step) {
+                if ((greys[y * width + x] & 0xff) < dark) {
+                    xs[points] = x / step;
+                    ys[points++] = y / step;
+                }
+            }
+        }
+        double best = 0;
+        for (double[] search : new double[][]{{7, 0.5}, {0.5, 0.1}}) {
+            double centre = best;
+            double bestScore = -1;
+            for (int i = (int) Math.round(-search[0] / search[1]); i <= Math.round(search[0] / search[1]); i++) {
+                double degrees = centre + i * search[1];
+                double score = sharpness(xs, ys, points, Math.tan(Math.toRadians(degrees)), page.getHeight() / step, width / step);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = degrees;
+                }
+            }
+        }
+        return Math.toRadians(best);
+    }
+
+    private static double sharpness(int[] xs, int[] ys, int points, double slope, int height, int width) {
+        int shift = width / 4;
+        int[] rows = new int[height + 2 * shift + 2];
+        for (int i = 0; i < points; i++) {
+            rows[Math.clamp((int) Math.round(ys[i] - slope * xs[i]) + shift, 0, rows.length - 1)]++;
+        }
+        double score = 0;
+        for (int i = 1; i < rows.length; i++) {
+            double change = rows[i] - rows[i - 1];
+            score += change * change;
+        }
+        return score;
     }
 
     /** How much lines of text fall per pixel to the right: the middle value over neighbouring words. */
@@ -164,6 +226,23 @@ class TextRecogniser {
         }
         rows.forEach(row -> row.sort(Comparator.comparingDouble(Box::x)));
         return rows;
+    }
+
+    private static float[] gaussian(double spread, int reach) {
+        float[] weights = new float[2 * reach + 1];
+        double sum = 0;
+        for (int i = -reach; i <= reach; i++) {
+            sum += Math.exp(-i * i / (2 * spread * spread));
+        }
+        for (int i = -reach; i <= reach; i++) {
+            weights[i + reach] = (float) (Math.exp(-i * i / (2 * spread * spread)) / sum);
+        }
+        return weights;
+    }
+
+    private static BufferedImage smooth(BufferedImage page) {
+        BufferedImage across = new ConvolveOp(new Kernel(SMOOTH.length, 1, SMOOTH), ConvolveOp.EDGE_NO_OP, null).filter(page, null);
+        return new ConvolveOp(new Kernel(1, SMOOTH.length, SMOOTH), ConvolveOp.EDGE_NO_OP, null).filter(across, null);
     }
 
     private static BufferedImage quarterTurns(BufferedImage page, int turns) {

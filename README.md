@@ -106,13 +106,13 @@ Lines read exactly right, from image-only copies of the three sample PDFs (`FULL
 
 | Scan | Bill | Letter | Policy |
 |---|---|---|---|
-| 200 dpi | 16 of 17 | 18 of 18 | 68 of 68 |
-| 200 dpi, sideways | 17 of 17 | 18 of 18 | 68 of 68 |
-| 200 dpi, upside down | 17 of 17 | 18 of 18 | 68 of 68 |
-| 150 dpi, blurred, tilted 3 degrees | 17 of 17 | 17 of 18 | 50 of 68 |
-| 100 dpi, noisy | 15 of 17 | 14 of 18 | 50 of 68 |
+| 200 dpi | 17 of 17 | 18 of 18 | 66 of 68 |
+| 200 dpi, sideways | 16 of 17 | 18 of 18 | 66 of 68 |
+| 200 dpi, upside down | 15 of 17 | 18 of 18 | 67 of 68 |
+| 150 dpi, blurred, tilted 3 degrees | 17 of 17 | 16 of 18 | 59 of 68 |
+| 100 dpi, noisy | 15 of 17 | 17 of 18 | 54 of 68 |
 
-No amount was misread as a different one, but these are clean printed pages with simulated damage. Real scans have stamps, folds and handwriting, so expect worse. Numbers that Tesseract is unsure about are flagged, and every scan carries a reminder to compare the amounts. English print only; photos have to be saved as a PDF first.
+Every amount was found and none was misread, but these are clean printed pages with simulated damage. Real scans have stamps, folds and handwriting, so expect worse. The usual mistakes are a quantity of 1 standing alone in its column and "i" read as "l". Dates and numbers that Tesseract is unsure about are flagged, and every scan carries a reminder to compare the amounts. English print only; photos have to be saved as a PDF first.
 
 ## Policy search
 
