@@ -269,7 +269,7 @@ Render's free PostgreSQL expires after 30 days, so do not use it. Recheck every 
 
 ## 14. Milestones
 
-Build in order. Each one ends in something you can show. **Done so far: 1 to 5.** Milestone 0 is done except for the first CI run, and 7 is prepared: both need the steps in [DEPLOY.md](DEPLOY.md).
+Build in order. Each one ends in something you can show. **Done so far: 0 to 5, and 7 except the video.** The demo is live at https://claimsaathi-k5fj.onrender.com.
 
 | # | Build | Size | Done when |
 |---|---|---|---|

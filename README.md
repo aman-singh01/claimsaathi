@@ -2,7 +2,11 @@
 
 Checks a hospital bill, insurance policy and claim decision against each other, and shows which deductions look wrong and why.
 
-**Status:** early build. Accounts, PDF uploads, AI extraction with a local model, background processing and the audit rules work through the API. On the website, anyone can open the sample claim, and people with an account can upload their own, correct what the AI read, see the results, ask questions about the policy and download a letter to the insurer. Scanned PDFs work too. The design is in [PLAN.md](PLAN.md), and the steps to put it online in [DEPLOY.md](DEPLOY.md).
+**[Open the live demo](https://claimsaathi-k5fj.onrender.com)** and choose "Check a sample claim". No sign-up. It runs on free hosting that sleeps when nobody visits, so the first page can take a few minutes to appear.
+
+![Results of the sample claim: Rs. 28,500 was probably cut wrongly, with the policy clause marked](docs/results.png)
+
+**Status:** working, tested only on invented documents. The public demo has the sample claim, the checks, policy search and the letter; uploads and AI reading need a local run. Accounts, PDF uploads, AI extraction with a local model, background processing and the audit rules work through the API. On the website, anyone can open the sample claim, and people with an account can upload their own, correct what the AI read, see the results, ask questions about the policy and download a letter to the insurer. Scanned PDFs work too. The design is in [PLAN.md](PLAN.md), and the steps to put it online in [DEPLOY.md](DEPLOY.md).
 
 ## Demo claim
 
