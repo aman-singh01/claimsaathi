@@ -1,4 +1,4 @@
-FROM node:24-slim AS website
+FROM node:26-slim AS website
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
