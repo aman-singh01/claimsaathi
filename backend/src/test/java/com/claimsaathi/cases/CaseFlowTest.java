@@ -8,8 +8,11 @@ import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 import java.io.ByteArrayOutputStream;
@@ -135,6 +138,16 @@ class CaseFlowTest extends IntegrationTest {
         upload(me, url, "SELFIE", demoPdf("hospital-bill.pdf")).andExpect(status().isBadRequest());
         as(me, multipart(url + "/documents").param("type", "BILL")).andExpect(status().isBadRequest());
         as(me, post(url + "/process")).andExpect(status().isConflict());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"C:\\Users\\me\\bill.pdf, bill.pdf", "../../etc/bill.pdf, bill.pdf", "a/b\\c.pdf, c.pdf", "folder/, document.pdf"})
+    void keepsOnlyTheNameOfAnUploadedFile(String sent, String shown) throws Exception {
+        String me = signUp();
+        String url = newCase(me);
+        MockMultipartFile file = new MockMultipartFile("file", sent, "application/pdf", demoPdf("hospital-bill.pdf"));
+        as(me, multipart(url + "/documents").file(file).param("type", "BILL")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.documents[0].fileName").value(shown));
     }
 
     @Test
