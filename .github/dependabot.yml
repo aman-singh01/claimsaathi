@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # a harmful release is usually noticed within days
+    groups:
+      backend:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: com.microsoft.onnxruntime:onnxruntime # see the note in pom.xml
+        versions: ["> 1.20.0"]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # a harmful release is usually noticed within days
+    groups:
+      frontend:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # a harmful release is usually noticed within days
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7 # a harmful release is usually noticed within days

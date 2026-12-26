@@ -68,6 +68,15 @@ cd backend
 
 Docker must be running: integration tests use a real PostgreSQL. The first build downloads the 23 MB embedding model and checks its hash. The language model is faked, except in one test that needs Ollama and takes minutes: `LIVE_AI=true ./mvnw test -Dtest=LiveModelTest`.
 
+## Security checks
+
+Every push and pull request, and every Monday, GitHub checks:
+
+- the Java code, the website code and the workflows with [CodeQL](https://codeql.github.com)
+- every library, including the ones other libraries bring in, against the [OSV](https://osv.dev) list of known problems
+
+Dependabot suggests updates once a week. It waits seven days after a release, because a harmful one is usually noticed within days. The image installs Ubuntu's security fixes too, unless Docker reuses that step from an earlier build.
+
 ## Settings
 
 | Variable | Default | Notes |

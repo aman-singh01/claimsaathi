@@ -17,8 +17,8 @@ RUN sh ./mvnw -q -B package -DskipTests && java -Djarmode=tools -jar target/clai
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
-# Reads scanned pages
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd > /dev/null \
+# Security fixes that are newer than the base image, and Tesseract, which reads scanned pages
+RUN apt-get update -qq && apt-get upgrade -y -qq > /dev/null && apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd > /dev/null \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --system claimsaathi && mkdir -p /data/uploads && chown claimsaathi /data/uploads /app
 COPY --from=build /app/target/app .

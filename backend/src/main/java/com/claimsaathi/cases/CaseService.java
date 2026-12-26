@@ -294,7 +294,8 @@ public class CaseService {
     }
 
     private static String displayName(String original) {
-        String name = original == null ? "" : original.replaceAll(".*[/\\\\]", "").replaceAll("\\p{Cntrl}", "").strip();
+        String path = original == null ? "" : original;
+        String name = path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1).replaceAll("\\p{Cntrl}", "").strip();
         return name.isEmpty() ? "document.pdf" : name.substring(0, Math.min(name.length(), 120));
     }
 }
