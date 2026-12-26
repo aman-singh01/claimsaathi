@@ -8,7 +8,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: "off" # the deploy job in .github/workflows/ci.yml starts each deploy
     envVars:
       - key: DATABASE_URL
         sync: false

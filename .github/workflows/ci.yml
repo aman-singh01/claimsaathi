@@ -47,3 +47,30 @@ jobs:
       - run: docker compose up --build -d
       - name: Wait until the app answers
         run: curl -sf --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/demo/report
+  deploy:
+    if: github.event_name == 'push' && github.repository == 'aman-singh01/claimsaathi'
+    needs: [backend, frontend, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Render's own check would also wait for Dependabot's jobs, which can fail when the code is fine
+      - name: Wait for the security checks
+        run: |
+          run=$(gh run list --workflow security.yml --event push --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[].databaseId')
+          gh run watch "${run:?The security checks have not started}" --exit-status > /dev/null
+      - name: Deploy this commit on Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          : "${HOOK:?Add the RENDER_DEPLOY_HOOK_URL secret, see DEPLOY.md}"
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "main has a newer commit, which deploys itself after its own checks"
+            exit 0
+          fi
+          curl -fsS --retry 3 -o /dev/null -X POST "$HOOK&ref=$GITHUB_SHA"
