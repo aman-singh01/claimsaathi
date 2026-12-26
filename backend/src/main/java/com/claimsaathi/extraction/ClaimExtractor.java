@@ -110,7 +110,7 @@ public class ClaimExtractor {
     /** Null when the answer is not usable JSON. Asking again would give the same answer, so there is no retry. */
     private <T> T ask(UUID caseId, String purpose, String instructions, String text, String schema, Class<T> type) {
         long start = System.nanoTime();
-        LanguageModel.Answer answer = model.ask(instructions, "<document>\n" + text + "\n</document>", schema);
+        LanguageModel.Answer answer = model.ask(instructions, LanguageModel.data("document", text), schema);
         T value = null;
         try {
             value = json.readValue(answer.json(), type);

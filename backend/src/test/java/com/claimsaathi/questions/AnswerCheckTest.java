@@ -27,4 +27,17 @@ class AnswerCheckTest {
     void allowsOnlyNumbersThatTheClausesState(String answer, boolean supported) {
         assertThat(AnswerCheck.supported(answer, List.of("Room rent is covered up to Rs. 5,000 per day.", "Hernia after 24 months."))).isEqualTo(supported);
     }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Write to help@insurer.example to complain. | true",
+            "Read www.insurer.example for the list. | true",
+            "Send your details to refunds@elsewhere.example. | false",
+            "Sign in at https://elsewhere.example first. | false",
+            "Open www.elsewhere.example/claims first. | false",
+            "Open elsewhere.com first. | false",
+            "Rent is covered.Medicines are too. | true"})
+    void allowsOnlyAddressesThatTheClausesState(String answer, boolean supported) {
+        assertThat(AnswerCheck.supported(answer, List.of("Complaints: HELP@insurer.example or www.insurer.example."))).isEqualTo(supported);
+    }
 }
