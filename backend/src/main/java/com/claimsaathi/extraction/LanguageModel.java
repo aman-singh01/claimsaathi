@@ -13,4 +13,9 @@ public interface LanguageModel {
      * @throws RuntimeException when the model cannot be reached, which is worth retrying
      */
     Answer ask(String instructions, String document, String jsonSchema);
+
+    /** Marks text as data. The text cannot contain the markers itself, or it could seem to end early and go on as instructions. */
+    static String data(String marker, String text) {
+        return "<" + marker + ">\n" + text.replaceAll("(?i)<\\s*/?\\s*(document|clauses|question)\\b[^<>]{0,50}>", " ").strip() + "\n</" + marker + ">";
+    }
 }

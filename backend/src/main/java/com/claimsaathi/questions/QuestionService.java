@@ -103,17 +103,17 @@ class QuestionService {
     }
 
     private ModelAnswer ask(UUID caseId, String question, List<Match> found) {
-        StringBuilder text = new StringBuilder("<clauses>\n");
+        StringBuilder clauses = new StringBuilder();
         for (int i = 0; i < found.size(); i++) {
             Match clause = found.get(i);
-            text.append('[').append(i + 1).append("] ").append(clause.heading().isEmpty() ? "" : clause.heading() + ": ")
+            clauses.append('[').append(i + 1).append("] ").append(clause.heading().isEmpty() ? "" : clause.heading() + ": ")
                     .append(clause.text()).append('\n');
         }
-        text.append("</clauses>\n<question>\n").append(question.strip()).append("\n</question>");
+        String text = LanguageModel.data("clauses", clauses.toString()) + "\n" + LanguageModel.data("question", question);
         long start = System.nanoTime();
         LanguageModel.Answer answer;
         try {
-            answer = model.ask(INSTRUCTIONS, text.toString(), SCHEMA);
+            answer = model.ask(INSTRUCTIONS, text, SCHEMA);
         } catch (RuntimeException e) {
             log.warn("The model could not be reached: {}", e.getClass().getSimpleName());
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "The AI could not be reached. The clauses are still correct.");
