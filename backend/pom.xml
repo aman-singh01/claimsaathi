@@ -71,7 +71,7 @@
     <dependency> <!-- many scanners save pages in this image format -->
       <groupId>org.apache.pdfbox</groupId>
       <artifactId>jbig2-imageio</artifactId>
-      <version>3.0.4</version>
+      <version>3.0.5</version>
     </dependency>
     <dependency>
       <groupId>com.microsoft.onnxruntime</groupId>
