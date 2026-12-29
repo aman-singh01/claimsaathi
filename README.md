@@ -4,9 +4,30 @@ Checks a hospital bill, insurance policy and claim decision against each other, 
 
 **[Open the live demo](https://claimsaathi-k5fj.onrender.com)** and choose "Check a sample claim". No sign-up. It runs on free hosting that sleeps when nobody visits, so the first page can take a few minutes to appear.
 
-![Results of the sample claim: Rs. 28,500 was probably cut wrongly, with the policy clause marked](docs/results.png)
+![The sample claim in the live demo: the hospital bill, the result that Rs. 28,500 was probably cut wrongly, the policy clause behind it, and the letter to the insurer](docs/demo.gif)
+
+*Recorded on the live demo with the sample claim. Waiting time is cut out.*
 
 **Status:** working, tested only on invented documents. The public demo has the sample claim, the checks, policy search and the letter; uploads and AI reading need a local run. Accounts, PDF uploads, AI extraction with a local model, background processing and the audit rules work through the API. On the website, anyone can open the sample claim, and people with an account can upload their own, correct what the AI read, see the results, ask questions about the policy and download a letter to the insurer. Scanned PDFs work too. The design is in [PLAN.md](PLAN.md), and the steps to put it online in [DEPLOY.md](DEPLOY.md).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    web["Website<br/>React, TypeScript"] -->|"REST, live progress"| api["API<br/>Java 21, Spring Boot 4"]
+    api --> queue["Job queue<br/>rows in PostgreSQL"]
+    queue --> read["1. Read each PDF<br/>PDFBox, Tesseract for scans"]
+    read --> index["2. Index policy clauses<br/>embedding model runs in the app"]
+    index --> extract["3. Pick out claim details<br/>local model through Ollama, optional"]
+    extract --> verify["4. Check them against the page text"]
+    verify --> review["5. The user reviews the details"]
+    review --> rules["6. Java rules calculate every finding"]
+    rules --> letter["7. Letter with fixed wording"]
+    index --> db[("PostgreSQL<br/>pgvector")]
+    rules --> db
+```
+
+The language model is used only in step 3, and in optional plain-word answers about the policy. It never decides a finding or writes the letter. With AI off, the user types the claim details in at step 5. The public demo starts with saved details, so it needs no model.
 
 ## Demo claim
 
@@ -145,3 +166,7 @@ Eight of the answerable questions in each set are exact terms such as "TPA", whi
 With `AI_ENABLED=true`, the local model can put the found clauses in plain words. The answer is shown only if it names its clauses and every number in it appears in them. That does not prove the wording is right, so the clause is always shown next to it.
 
 This project gives information, not legal or medical advice. All included documents are synthetic.
+
+## License
+
+[MIT](LICENSE)
